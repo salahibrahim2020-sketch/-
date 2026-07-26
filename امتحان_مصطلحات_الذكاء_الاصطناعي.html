@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>امتحان مصطلحات الذكاء الاصطناعي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#1f4e78;
+    --primary-dark:#153650;
+    --accent:#2e9e63;
+    --danger:#c0392b;
+    --bg:#eef2f6;
+    --card:#ffffff;
+    --text:#22303c;
+    --muted:#6b7a86;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Cairo', Arial, sans-serif;
+    background:linear-gradient(160deg,#eef2f6 0%, #dbe6ee 100%);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .app{
+    width:100%;
+    max-width:640px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(31,78,120,0.15);
+    padding:36px 32px;
+    animation:fadeIn .35s ease;
+  }
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  h1{
+    font-size:24px;
+    font-weight:800;
+    color:var(--primary-dark);
+    margin:0 0 6px;
+    text-align:center;
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom:28px;
+  }
+  label{
+    display:block;
+    font-weight:700;
+    font-size:14px;
+    margin:16px 0 6px;
+    color:var(--primary-dark);
+  }
+  input[type=text]{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:2px solid #d6e0e8;
+    font-family:'Cairo', Arial, sans-serif;
+    font-size:15px;
+    outline:none;
+    transition:border-color .2s;
+    background:#fbfdff;
+  }
+  input[type=text]:focus{
+    border-color:var(--primary);
+  }
+  .btn{
+    display:block;
+    width:100%;
+    margin-top:26px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:var(--primary);
+    color:#fff;
+    font-family:'Cairo', Arial, sans-serif;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .2s, transform .1s;
+  }
+  .btn:hover:not(:disabled){background:var(--primary-dark);}
+  .btn:active:not(:disabled){transform:scale(0.98);}
+  .btn:disabled{
+    background:#b9c6d1;
+    cursor:not-allowed;
+  }
+  .btn-secondary{
+    background:var(--accent);
+  }
+  .btn-secondary:hover:not(:disabled){background:#237a4c;}
+  .hidden{display:none !important;}
+
+  /* Quiz screen */
+  .progress-wrap{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:22px;
+  }
+  .progress-bar{
+    flex:1;
+    height:10px;
+    background:#e3eaf0;
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--primary);
+    border-radius:6px;
+    transition:width .3s ease;
+  }
+  .progress-label{
+    font-size:13px;
+    color:var(--muted);
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .question-text{
+    font-size:19px;
+    font-weight:700;
+    color:var(--primary-dark);
+    margin-bottom:20px;
+    line-height:1.6;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .option{
+    border:2px solid #d6e0e8;
+    border-radius:12px;
+    padding:14px 16px;
+    cursor:pointer;
+    font-size:15px;
+    line-height:1.6;
+    transition:all .15s;
+    background:#fbfdff;
+  }
+  .option:hover{
+    border-color:var(--primary);
+    background:#eef4f9;
+  }
+  .option.selected{
+    border-color:var(--primary);
+    background:#dbe9f5;
+    font-weight:700;
+  }
+  .option.correct{
+    border-color:var(--accent);
+    background:#e2f5ea;
+    font-weight:700;
+  }
+  .option.incorrect{
+    border-color:var(--danger);
+    background:#fbe6e4;
+    font-weight:700;
+  }
+  .option.disabled{
+    pointer-events:none;
+  }
+  .feedback{
+    margin-top:14px;
+    font-size:14px;
+    font-weight:700;
+    min-height:20px;
+  }
+  .feedback.correct-text{color:var(--accent);}
+  .feedback.incorrect-text{color:var(--danger);}
+  .nav-row{
+    display:flex;
+    gap:12px;
+    margin-top:24px;
+  }
+
+  /* Result screen */
+  .score-circle{
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    margin:8px auto 20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    background:conic-gradient(var(--accent) calc(var(--pct)*1%), #e3eaf0 0);
+    position:relative;
+  }
+  .score-circle::before{
+    content:"";
+    position:absolute;
+    width:118px;
+    height:118px;
+    background:#fff;
+    border-radius:50%;
+  }
+  .score-inner{
+    position:relative;
+    z-index:1;
+    text-align:center;
+  }
+  .score-inner .num{
+    font-size:32px;
+    font-weight:800;
+    color:var(--primary-dark);
+    display:block;
+  }
+  .score-inner .den{
+    font-size:14px;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .result-summary{
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom:8px;
+  }
+  .info-box{
+    background:#f4f8fb;
+    border-radius:12px;
+    padding:14px 16px;
+    margin:18px 0;
+    font-size:14px;
+    line-height:2;
+  }
+  .info-box b{color:var(--primary-dark);}
+  .whatsapp-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    background:#25D366;
+    color:#fff;
+    text-decoration:none;
+    padding:14px;
+    border-radius:12px;
+    font-weight:700;
+    font-size:16px;
+    margin-top:10px;
+    transition:background .2s;
+  }
+  .whatsapp-btn:hover{background:#1ebe57;}
+  .footer-note{
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    margin-top:18px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SCREEN 1: بيانات الممتحن -->
+  <div class="card" id="screen-info">
+    <h1>امتحان مصطلحات الذكاء الاصطناعي</h1>
+    <div class="subtitle">من فضلك أدخل بياناتك قبل بدء الامتحان (10 أسئلة اختيار من متعدد)</div>
+
+    <label for="fullName">الاسم بالكامل</label>
+    <input type="text" id="fullName" placeholder="اكتب اسمك هنا" autocomplete="off">
+
+    <label for="department">القسم</label>
+    <input type="text" id="department" placeholder="مثال: التسويق الرقمي" autocomplete="off">
+
+    <label for="jobTitle">الوظيفة</label>
+    <input type="text" id="jobTitle" placeholder="مثال: أخصائي محتوى" autocomplete="off">
+
+    <button class="btn" id="startBtn" disabled onclick="startExam()">ابدأ الامتحان</button>
+  </div>
+
+  <!-- SCREEN 2: الأسئلة -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="progress-wrap">
+      <span class="progress-label" id="progressLabel">سؤال 1 من 10</span>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:10%"></div></div>
+    </div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" id="nextBtn" disabled onclick="nextQuestion()">التالي</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: النتيجة -->
+  <div class="card hidden" id="screen-result">
+    <h1>النتيجة النهائية</h1>
+    <div class="score-circle" id="scoreCircle" style="--pct:0">
+      <div class="score-inner">
+        <span class="num" id="scoreNum">0/10</span>
+        <span class="den" id="scorePct">0%</span>
+      </div>
+    </div>
+    <div class="result-summary" id="resultSummary"></div>
+
+    <div class="info-box">
+      <div><b>الاسم:</b> <span id="resName"></span></div>
+      <div><b>القسم:</b> <span id="resDept"></span></div>
+      <div><b>الوظيفة:</b> <span id="resJob"></span></div>
+    </div>
+
+    <a class="whatsapp-btn" id="waBtn" href="#" target="_blank" rel="noopener">
+      إرسال البيانات والنتيجة عبر واتساب
+    </a>
+    <div class="footer-note">اضغط الزر لإرسال اسمك وقسمك ووظيفتك ونتيجتك مباشرة على واتساب</div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    q: "يقصد بمصطلح LLM أنه:",
+    options: [
+      "نموذج لغوي كبير مدرَّب على كميات ضخمة من النصوص لفهم اللغة وتوليدها",
+      "بروتوكول لربط الأدوات الخارجية بالذكاء الاصطناعي",
+      "قاعدة بيانات لتخزين ملفات الكود",
+      "نظام لاسترجاع المستندات قبل الإجابة"
+    ],
+    correct: 0
+  },
+  {
+    q: "الـ API يُستخدم أساسًا من أجل:",
+    options: [
+      "توليد نصوص شبيهة بالبشر",
+      "السماح لبرنامجَين بالتواصل وتبادل البيانات دون رؤية الكود الداخلي لبعضهما",
+      "تخزين تاريخ التغييرات في مشروع برمجي",
+      "اتخاذ قرارات مستقلة دون تدخل بشري"
+    ],
+    correct: 1
+  },
+  {
+    q: "تقنية RAG (التوليد المعزَّز بالاسترجاع) تعمل عن طريق:",
+    options: [
+      "تدريب النموذج من الصفر على بيانات جديدة في كل مرة",
+      "الاعتماد الكامل على تدريب النموذج السابق فقط دون أي مصدر خارجي",
+      "استرجاع معلومات ومستندات ذات صلة أولًا، ثم توليد إجابة أكثر دقة بناءً عليها",
+      "ربط النموذج بواجهة برمجية خارجية فقط دون البحث عن معلومات"
+    ],
+    correct: 2
+  },
+  {
+    q: "بروتوكول MCP (بروتوكول سياق النموذج) يُستخدم من أجل:",
+    options: [
+      "توليد صور بجودة عالية",
+      "تدريب نماذج الذكاء الاصطناعي على بيانات نصية جديدة",
+      "تسريع معالجة اللغة الطبيعية داخل النموذج فقط",
+      "السماح للمساعدات الذكية بالاتصال بأدوات ومصادر بيانات خارجية بطريقة موحدة"
+    ],
+    correct: 3
+  },
+  {
+    q: "الذكاء الاصطناعي \"العامل\" (Agentic AI) يتميز بأنه:",
+    options: [
+      "يحتاج توجيهًا بشريًا في كل خطوة من خطوات المهمة",
+      "قادر على التخطيط واتخاذ إجراءات وإتمام مهام متعددة الخطوات دون توجيه مستمر",
+      "مقتصر فقط على الإجابة عن الأسئلة النصية البسيطة",
+      "لا يمكنه استخدام أي أدوات خارجية على الإطلاق"
+    ],
+    correct: 1
+  },
+  {
+    q: "مصطلح REPO (مستودع الكود) يشير إلى:",
+    options: [
+      "نموذج ذكاء اصطناعي يفهم اللغة الطبيعية",
+      "واجهة برمجية تربط بين تطبيقين",
+      "مكان تخزين الكود وملفات المشروع مع سجل التغييرات لتسهيل التعاون بين المطورين",
+      "بروتوكول لربط أدوات الذكاء الاصطناعي بالخدمات الخارجية"
+    ],
+    correct: 2
+  },
+  {
+    q: "الفرق الجوهري بين \"AI Agent\" و\"LLM\" وحده هو أن الـ AI Agent:",
+    options: [
+      "لا يمكنه إلا توليد النصوص فقط دون اتخاذ أي إجراء",
+      "يدرك محيطه ويتخذ قرارات وينفذ إجراءات فعلية لتحقيق هدف، وغالبًا يستخدم أدوات مثل البحث أو تنفيذ الكود",
+      "هو نفسه تمامًا الـ LLM بدون أي فرق",
+      "يقتصر عمله على تخزين الكود فقط"
+    ],
+    correct: 1
+  },
+  {
+    q: "مصطلح AGI (الذكاء الاصطناعي العام) يصف:",
+    options: [
+      "ذكاءً اصطناعيًا حاليًا متخصصًا في مهمة واحدة بدقة عالية",
+      "ذكاءً اصطناعيًا افتراضيًا قادرًا نظريًا على أداء أي مهمة فكرية يقدر عليها الإنسان في كل المجالات، ولم يتحقق بعد",
+      "نظامًا لاسترجاع المستندات قبل توليد الإجابة",
+      "بروتوكولًا لربط الذكاء الاصطناعي بالخدمات السحابية"
+    ],
+    correct: 1
+  },
+  {
+    q: "في نظام Claude، تُستخدم \"Connectors\" (الموصّلات) من أجل:",
+    options: [
+      "تحديد أسلوب كتابة كلود وقواعد الصياغة العربية/الإنجليزية",
+      "ربط كلود بتطبيقات وخدمات خارجية جاهزة مثل Google Drive وGmail وSlack عبر MCP",
+      "إضافة أدوات جديدة كليًا يطورها المبرمجون مثل توليد الصور",
+      "تخزين قوالب مواد التدريب داخل مشروع كلود"
+    ],
+    correct: 1
+  },
+  {
+    q: "الفرق الرئيسي بين \"Skills\" و\"Plugins\" في كلود هو أن الـ Skills:",
+    options: [
+      "توسّع قدرات كلود بأدوات جديدة كليًا كتنفيذ الكود أو رسم المخططات",
+      "عبارة عن تعليمات وتوجيهات مخصصة تُشكّل سلوك كلود وردوده لمهمة معينة، بينما الـ Plugins تضيف أدوات وميزات جديدة فعليًا",
+      "نفس وظيفة الـ Connectors تمامًا بدون أي اختلاف",
+      "تُستخدم فقط لربط كلود بتطبيقات مثل Jira وFigma"
+    ],
+    correct: 1
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let userInfo = { name:"", dept:"", job:"" };
+
+// Enable start button only when all fields are filled
+["fullName","department","jobTitle"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", checkFields);
+});
+function checkFields(){
+  const name = document.getElementById("fullName").value.trim();
+  const dept = document.getElementById("department").value.trim();
+  const job = document.getElementById("jobTitle").value.trim();
+  document.getElementById("startBtn").disabled = !(name && dept && job);
+}
+
+function startExam(){
+  userInfo.name = document.getElementById("fullName").value.trim();
+  userInfo.dept = document.getElementById("department").value.trim();
+  userInfo.job = document.getElementById("jobTitle").value.trim();
+
+  document.getElementById("screen-info").classList.add("hidden");
+  document.getElementById("screen-quiz").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  const item = questions[currentQ];
+  document.getElementById("progressLabel").textContent = `سؤال ${currentQ+1} من ${questions.length}`;
+  document.getElementById("progressFill").style.width = `${((currentQ)/questions.length)*100 + (100/questions.length)}%`;
+  document.getElementById("questionText").textContent = `${currentQ+1}. ${item.q}`;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("feedback").className = "feedback";
+
+  const wrap = document.getElementById("optionsWrap");
+  wrap.innerHTML = "";
+  item.options.forEach((opt, idx)=>{
+    const div = document.createElement("div");
+    div.className = "option";
+    div.textContent = opt;
+    div.onclick = () => selectOption(idx);
+    wrap.appendChild(div);
+  });
+
+  document.getElementById("nextBtn").disabled = true;
+  document.getElementById("nextBtn").textContent = (currentQ === questions.length-1) ? "عرض النتيجة" : "التالي";
+}
+
+function selectOption(idx){
+  if(answered) return;
+  answered = true;
+  const item = questions[currentQ];
+  const opts = document.querySelectorAll("#optionsWrap .option");
+  opts.forEach((el,i)=>{
+    el.classList.add("disabled");
+    if(i === item.correct) el.classList.add("correct");
+    if(i === idx && idx !== item.correct) el.classList.add("incorrect");
+    if(i === idx) el.classList.add("selected");
+  });
+
+  const feedback = document.getElementById("feedback");
+  if(idx === item.correct){
+    score++;
+    feedback.textContent = "إجابة صحيحة!";
+    feedback.className = "feedback correct-text";
+  } else {
+    feedback.textContent = "إجابة غير صحيحة.";
+    feedback.className = "feedback incorrect-text";
+  }
+  document.getElementById("nextBtn").disabled = false;
+}
+
+function nextQuestion(){
+  currentQ++;
+  if(currentQ < questions.length){
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult(){
+  document.getElementById("screen-quiz").classList.add("hidden");
+  document.getElementById("screen-result").classList.remove("hidden");
+
+  const pct = Math.round((score/questions.length)*100);
+  document.getElementById("scoreCircle").style.setProperty("--pct", pct);
+  document.getElementById("scoreNum").textContent = `${score}/${questions.length}`;
+  document.getElementById("scorePct").textContent = `${pct}%`;
+
+  let summary = "";
+  if(pct >= 80) summary = "أداء ممتاز! 🎉";
+  else if(pct >= 60) summary = "أداء جيد.";
+  else summary = "يُنصح بمراجعة المصطلحات مرة أخرى.";
+  document.getElementById("resultSummary").textContent = summary;
+
+  document.getElementById("resName").textContent = userInfo.name;
+  document.getElementById("resDept").textContent = userInfo.dept;
+  document.getElementById("resJob").textContent = userInfo.job;
+
+  const phone = "201550069683";
+  const msg = `نتيجة امتحان مصطلحات الذكاء الاصطناعي:\nالاسم: ${userInfo.name}\nالقسم: ${userInfo.dept}\nالوظيفة: ${userInfo.job}\nالنتيجة: ${score} من ${questions.length} (${pct}%)`;
+  const waLink = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  document.getElementById("waBtn").href = waLink;
+}
+</script>
+</body>
+</html>
